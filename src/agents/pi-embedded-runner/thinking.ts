@@ -208,10 +208,16 @@ export function sanitizeThinkingForRecovery(messages: AgentMessage[]): {
     return { messages, prefill: true };
   }
 
-  return {
-    messages: [...messages.slice(0, lastAssistantIndex), ...messages.slice(lastAssistantIndex + 1)],
-    prefill: false,
-  };
+  // Drop incomplete-thinking (unsigned) - can't be passed to API without causing validation errors
+  if (assessment === "incomplete-thinking") {
+    return {
+      messages: [
+        ...messages.slice(0, lastAssistantIndex),
+        ...messages.slice(lastAssistantIndex + 1),
+      ],
+      prefill: false,
+    };
+  }
 }
 
 function shouldRecoverAnthropicThinkingError(
