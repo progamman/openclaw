@@ -125,7 +125,9 @@ function didEditLikelyApply(params: {
       normalizedOriginal !== undefined ? countOccurrences(normalizedOriginal, normalizedNew) : 0;
 
     // Evidence the edit added at least one new occurrence of newText
-    const editAddedNewText = newTextCountAfter > newTextCountBefore;
+    // For deletions (empty newText), we check only oldText removal
+    const isDeletion = normalizedNew.length === 0;
+    const editAddedNewText = isDeletion ? true : newTextCountAfter > newTextCountBefore;
 
     // For oldText checking, strip newText occurrences to handle the case where
     // oldText is a substring of newText (e.g. appending/wrapping, #49363)
